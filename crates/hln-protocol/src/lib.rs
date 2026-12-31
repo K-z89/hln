@@ -1,10 +1,13 @@
-//! HLN PROTOCOL v1 — versioned wire frames.
+//! HLN PROTOCOL v3 — versioned wire frames.
 //! Transport: Noise XX (snow) over TCP; inside, length-prefixed JSON frames.
 //! Room payloads are E2E ciphertext (hex); relays only forward opaque bytes.
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 
-pub const PROTOCOL_VERSION: u32 = 2;
+pub const PROTOCOL_VERSION: u32 = 3;
+
+pub mod transport;
+pub use transport::TransportKind;
 pub const MAX_FRAME_BYTES: usize = 64 * 1024;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -35,6 +38,14 @@ pub enum Frame {
     /// Opaque E2E room message. Relay cannot read plaintext.
     Send { room: String, seq: u64, ciphertext_hex: String, #[serde(default)] epoch: u64 },
     Deliver { room: String, from_peer: String, from_name: String, seq: u64, ciphertext_hex: String, #[serde(default)] epoch: u64 },
+    /// E2E file chunk (v3): opaque ciphertext chunk of a file; relay forwards.
+    FileChunk { room: String, file_id: String, filename: String, mime: String,
+                index: u32, total: u32, sha256: String, seq: u64,
+                ciphertext_hex: String, #[serde(default)] epoch: u64 },
+    /// Relay -> member delivery of a FileChunk (opaque).
+    FileDeliver { room: String, from_peer: String, from_name: String, file_id: String,
+                  filename: String, mime: String, index: u32, total: u32, sha256: String,
+                  seq: u64, ciphertext_hex: String, #[serde(default)] epoch: u64 },
     PeerJoined { peer: PeerInfo, room: String },
     PeerLeft { peer_id: String, room: String },
     Ack { detail: String },
@@ -66,6 +77,7 @@ pub fn read_frame<R: Read>(r: &mut R) -> std::io::Result<Frame> {
         .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 #[cfg(test)]
+#[allow(clippy::items_after_test_module)]
 mod tests {
     use super::*;
     #[test] fn frame_roundtrip_and_guard() {
