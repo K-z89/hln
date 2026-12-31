@@ -171,3 +171,56 @@ fn config_queue_batcher_cover_units() {
     assert!(cover.due()); assert!(!cover.due());
     assert!(!cover.dummy_ciphertext().is_empty());
 }
+
+#[test]
+fn file_send_e2e_and_join_link() {
+    let (addr, server) = spawn(test_config());
+    let mut alice = Client::connect(&addr, Identity::generate("alice")).unwrap();
+    let mut bob = Client::connect(&addr, Identity::generate("bob")).unwrap();
+    alice.set_timeout(Duration::from_millis(300));
+    bob.set_timeout(Duration::from_millis(300));
+    alice.create_room("files").unwrap();
+    bob.join_room("files").unwrap();
+    let bob_info = discover(&mut alice, "bob");
+    alice.share_room_key("files", &bob_info).unwrap();
+    for _ in 0..20 { if bob.has_room_key("files") { break; } let _ = bob.poll(); }
+    // Binary "image/video" fixture, >2 chunks.
+    let data: Vec<u8> = (0..20_000u32).map(|i| (i % 251) as u8).collect();
+    alice.send_room_file("files", "photo.png", "image/png", &data).unwrap();
+    let mut got = Vec::new();
+    for _ in 0..30 {
+        let _ = bob.poll();
+        got = bob.take_received_files();
+        if !got.is_empty() { break; }
+    }
+    assert_eq!(got.len(), 1);
+    assert_eq!(got[0].filename, "photo.png");
+    assert_eq!(got[0].data, data, "byte-identical file through relay");
+    assert!(server.relayed_ciphertexts().len() >= 3);
+    // Join link roundtrip.
+    let link = hln_core::format_join_link(&addr, Some("abc123"), hln_core::WireTransport::Tls);
+    let parsed = hln_core::parse_join_link(&link).unwrap();
+    assert_eq!(parsed.addr, addr);
+    assert_eq!(parsed.pin.as_deref(), Some("abc123"));
+    assert_eq!(parsed.transport, hln_core::WireTransport::Tls);
+    assert_eq!(hln_core::parse_join_link("127.0.0.1:7331").unwrap().addr, "127.0.0.1:7331");
+}
+
+#[test]
+fn tls_transport_host_join_e2e() {
+    let cfg = NodeConfig { transport: "tls".into(), pad_to: 1024, ..test_config() };
+    let (addr, _server) = spawn(cfg);
+    let mut alice = Client::connect_transport(&addr, Identity::generate("alice"), None,
+        hln_core::WireTransport::Tls, 1024).unwrap();
+    let mut bob = Client::connect_transport(&addr, Identity::generate("bob"), None,
+        hln_core::WireTransport::Tls, 1024).unwrap();
+    alice.set_timeout(Duration::from_millis(300));
+    bob.set_timeout(Duration::from_millis(300));
+    alice.create_room("general").unwrap();
+    bob.join_room("general").unwrap();
+    let bob_info = discover(&mut alice, "bob");
+    alice.share_room_key("general", &bob_info).unwrap();
+    for _ in 0..20 { if bob.has_room_key("general") { break; } let _ = bob.poll(); }
+    alice.send_room_message("general", "over tls-like framing 🕶️").unwrap();
+    assert_eq!(recv_text(&mut bob), "over tls-like framing 🕶️");
+}
