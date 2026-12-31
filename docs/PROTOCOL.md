@@ -254,3 +254,14 @@ of spent chain/message keys. It is exercised by unit tests and the
 yet** — rooms use the per-epoch shared key above. A future protocol version
 will define ratchet session setup and header carriage on the wire; until
 then, do not assume per-message forward secrecy for room messages.
+
+## Protocol v3 additions (HLN 1.0.0)
+
+- `file_chunk` / `file_deliver` frames: E2E file transfer in 8 KiB chunks
+  (file_id, filename, mime, index/total, sha256, epoch). Relay forwards
+  opaque ciphertext and queues chunks for offline members like messages.
+- Pluggable wire framing under Noise: `raw` (length-prefix), `tls`
+  (TLS application-data records), `ws` (WebSocket binary frames), `http`
+  (HTTP/1.1 request camouflage). Both peers must select the same transport;
+  inner envelope carries payload length + optional padding.
+- Join links: `hln://join?addr=host:port&pin=<fingerprint>&transport=tls`.
