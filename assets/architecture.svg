@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">HLN architecture</title>
+  <desc id="desc">Six Rust crates: terminal, core, protocol, crypt, identity and vault, with peers exchanging end-to-end encrypted frames through an opaque host relay.</desc>
+  <defs>
+    <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
+    </marker>
+    <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#fb7185"/>
+    </marker>
+    <style>
+      .h { font: 800 40px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #fff7ed; }
+      .sub { font: 400 17px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #a8a29e; }
+      .crate { font: 700 21px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fff7ed; }
+      .role { font: 650 15px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #fbbf24; letter-spacing: 2px; }
+      .roleRose { font: 650 15px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #fda4af; letter-spacing: 2px; }
+      .body { font: 400 15.5px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #d6d3d1; }
+      .small { font: 400 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #a8a29e; }
+      .box { fill: #141210; stroke: #44403c; stroke-width: 1.6; }
+      .boxAmber { fill: #171310; stroke: #f59e0b; stroke-width: 2; }
+      .boxRose { fill: #171114; stroke: #fb7185; stroke-width: 2; }
+      .wire { stroke: #f59e0b; stroke-width: 2.2; fill: none; }
+      .wireRose { stroke: #fb7185; stroke-width: 2.2; fill: none; stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#0a0a0a"/>
+  <circle cx="1120" cy="54" r="4" fill="#fde68a"/><circle cx="1020" cy="34" r="2.6" fill="#fde68a" opacity="0.6"/>
+  <circle cx="70" cy="46" r="3" fill="#fda4af" opacity="0.8"/>
+  <text x="56" y="72" class="h">HLN architecture</text>
+  <rect x="58" y="88" width="210" height="5" rx="2.5" fill="url(#horizon)"/>
+  <text x="56" y="122" class="sub">Six Rust crates · dependencies point downward · the host relays ciphertext it cannot read</text>
+
+  <!-- terminal -->
+  <rect x="330" y="148" width="540" height="104" rx="18" class="boxAmber"/>
+  <text x="600" y="182" text-anchor="middle" class="role">TERMINAL</text>
+  <text x="600" y="212" text-anchor="middle" class="crate">hln-terminal</text>
+  <text x="600" y="237" text-anchor="middle" class="body">CLI + menu · host / join · verse · media-to-text · dashboard</text>
+
+  <path d="M600 252 V292" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- core -->
+  <rect x="260" y="296" width="680" height="118" rx="18" class="boxAmber"/>
+  <text x="600" y="330" text-anchor="middle" class="role">CORE · RELAY · MESH · SYNC · GUARD · SHADOW</text>
+  <text x="600" y="361" text-anchor="middle" class="crate">hln-core</text>
+  <text x="600" y="387" text-anchor="middle" class="body">node runtime · rooms + rekey epochs · offline queue · peer gossip</text>
+  <text x="600" y="404" text-anchor="middle" class="small">rate limits · bans · padding · cover frames</text>
+
+  <!-- branches -->
+  <path d="M420 414 V448 H205 V476" class="wire" marker-end="url(#arrow)"/>
+  <path d="M600 414 V476" class="wireRose" marker-end="url(#arrowRose)"/>
+  <path d="M780 414 V448 H995 V476" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- crypt -->
+  <rect x="56" y="480" width="298" height="142" rx="18" class="box"/>
+  <text x="205" y="514" text-anchor="middle" class="role">CRYPT</text>
+  <text x="205" y="544" text-anchor="middle" class="crate">hln-crypt</text>
+  <text x="205" y="572" text-anchor="middle" class="body">XChaCha20-Poly1305 AEAD</text>
+  <text x="205" y="594" text-anchor="middle" class="body">Double Ratchet · X25519 wrap</text>
+  <text x="205" y="613" text-anchor="middle" class="small">VerseCipher poem layer</text>
+
+  <!-- protocol -->
+  <rect x="451" y="480" width="298" height="142" rx="18" class="boxRose"/>
+  <text x="600" y="514" text-anchor="middle" class="roleRose">PROTOCOL + TRANSPORTS</text>
+  <text x="600" y="544" text-anchor="middle" class="crate">hln-protocol</text>
+  <text x="600" y="572" text-anchor="middle" class="body">Noise XX handshake · wire frames</text>
+  <text x="600" y="594" text-anchor="middle" class="body">tls · ws · http · raw framing</text>
+  <text x="600" y="613" text-anchor="middle" class="small">DPI-resistant, not DPI-proof</text>
+
+  <!-- identity + vault -->
+  <rect x="846" y="480" width="298" height="142" rx="18" class="box"/>
+  <text x="995" y="514" text-anchor="middle" class="role">IDENTITY + VAULT</text>
+  <text x="995" y="544" text-anchor="middle" class="crate" font-size="17">hln-identity · hln-vault</text>
+  <text x="995" y="572" text-anchor="middle" class="body">Ed25519 keys · fingerprint pinning</text>
+  <text x="995" y="594" text-anchor="middle" class="body">signed Noise-static binding</text>
+  <text x="995" y="613" text-anchor="middle" class="small">Argon2id-sealed seed at rest</text>
+
+  <!-- bottom flow -->
+  <rect x="56" y="656" width="1088" height="66" rx="16" fill="#11100e" stroke="#44403c" stroke-width="1.4"/>
+  <g class="body" text-anchor="middle">
+    <text x="190" y="696" font-weight="700" fill="#fff7ed">peer A</text>
+    <text x="600" y="696" font-weight="700" fill="#fff7ed">host relay — opaque ciphertext only</text>
+    <text x="1010" y="696" font-weight="700" fill="#fff7ed">peer B</text>
+  </g>
+  <path d="M250 689 H372" class="wireRose" marker-end="url(#arrowRose)"/>
+  <path d="M828 689 H950" class="wireRose" marker-end="url(#arrowRose)"/>
+  <text x="311" y="678" text-anchor="middle" class="small">E2E frame</text>
+  <text x="889" y="678" text-anchor="middle" class="small">same frame</text>
+  <rect x="56" y="734" width="1088" height="4" rx="2" fill="url(#horizon)"/>
+</svg>
