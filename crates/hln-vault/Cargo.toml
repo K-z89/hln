@@ -1,0 +1,13 @@
+[package]
+name = "hln-vault"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-vault)"
+
+[dependencies]
+argon2 = "0.5"
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hln-crypt = { path = "../hln-crypt" }
