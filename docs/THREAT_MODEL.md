@@ -244,3 +244,12 @@ interactive password entry; automatic rekey on leave plus room
 invites/authorization and sender-membership checks; scheduled cover traffic;
 queue caps/expiry/encryption; multi-host federation; fuzzing and an external
 audit. Each will be reflected here when it actually ships — not before. 🖤
+
+## v1.0.0 notes: VerseCipher, media text, DPI framing
+
+- VerseCipher security = Argon2id + XChaCha20-Poly1305 + poem entropy.
+  Verse/emoji encoding is not encryption. Published poems are weak keys.
+- Media-to-text is an encoding, not encryption (unless sent E2E in a room
+  or verse-encrypted). Anyone with the text can reconstruct the file.
+- tls/ws/http framing is traffic camouflage only: no IP anonymity, no
+  guaranteed DPI/firewall bypass, host still sees IPs/rooms/timing.
