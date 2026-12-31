@@ -1,5 +1,7 @@
 //! HLN CRYPT — established primitives only: XChaCha20-Poly1305, HKDF-SHA256,
 //! X25519 key agreement, bucket padding (SHADOW), replay window.
+pub mod media;
+pub mod verse;
 use chacha20poly1305::{aead::{Aead, KeyInit}, XChaCha20Poly1305, XNonce};
 use hkdf::Hkdf;
 use rand::{rngs::OsRng, RngCore};
@@ -133,7 +135,7 @@ mod tests {
             assert!(PAD_BUCKETS.contains(&p.len()) || p.len() % 8192 == 0, "len {}", p.len());
             assert_eq!(unpad(&p).unwrap().len(), n);
         }
-        assert_eq!(pad(b"hi").len(), pad(&vec![0u8; 200]).len());
+        assert_eq!(pad(b"hi").len(), pad(&[0u8; 200]).len());
     }
     #[test] fn replay_and_ratchet() {
         let mut w = ReplayWindow::default();
