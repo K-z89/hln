@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Hori, the HLN horizon fox</title>
+  <desc id="desc">A cute geometric fox holding a sealed letter in front of a rising amber and rose sun.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a0a0a"/><stop offset="1" stop-color="#1c1114"/>
+    </linearGradient>
+    <linearGradient id="fox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fde68a"/><stop offset="0.65" stop-color="#f59e0b"/><stop offset="1" stop-color="#fb7185"/>
+    </radialGradient>
+    <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <clipPath id="round"><rect width="512" height="512" rx="96"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <g fill="#fde68a">
+      <circle cx="66" cy="72" r="4"/><circle cx="140" cy="44" r="2.6" opacity="0.65"/>
+      <circle cx="392" cy="52" r="3" opacity="0.8"/><circle cx="452" cy="112" r="2.4" opacity="0.6"/>
+      <circle cx="52" cy="168" r="2.4" opacity="0.55"/>
+    </g>
+    <circle cx="256" cy="404" r="176" fill="url(#sun)"/>
+    <circle cx="256" cy="404" r="204" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="4 12" opacity="0.55"/>
+    <rect x="0" y="404" width="512" height="108" fill="#0a0a0a"/>
+    <rect x="0" y="401" width="512" height="6" fill="url(#horizon)"/>
+    <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.5">
+      <path d="M56 446 h110"/><path d="M330 462 h126"/><path d="M150 482 h180"/>
+    </g>
+
+    <!-- Hori -->
+    <g transform="translate(76 52)">
+      <polygon points="42,142 78,12 162,102" fill="#11100e" stroke="#fbbf24" stroke-width="8" stroke-linejoin="round"/>
+      <polygon points="318,142 282,12 198,102" fill="#11100e" stroke="#fb7185" stroke-width="8" stroke-linejoin="round"/>
+      <polygon points="72,118 88,52 134,96" fill="#fb7185"/>
+      <polygon points="288,118 272,52 226,96" fill="#f59e0b"/>
+      <polygon points="46,130 314,130 300,232 180,352 60,232" fill="url(#fox)" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round"/>
+      <polygon points="60,232 148,214 180,352" fill="#fff7ed"/>
+      <polygon points="300,232 212,214 180,352" fill="#ffe4e6"/>
+      <polygon points="148,214 212,214 180,352" fill="#fff7ed"/>
+      <polygon points="180,130 203,174 180,204 157,174" fill="#0a0a0a" opacity="0.88"/>
+      <path d="M96 190 q22 -19 44 0" fill="none" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"/>
+      <path d="M220 190 q22 -19 44 0" fill="none" stroke="#0a0a0a" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="88" cy="232" rx="20" ry="11" fill="#fb7185" opacity="0.75"/>
+      <ellipse cx="272" cy="232" rx="20" ry="11" fill="#fb7185" opacity="0.75"/>
+      <polygon points="160,290 200,290 180,315" fill="#0a0a0a" stroke-linejoin="round"/>
+      <path d="M180 315 q0 15 -18 15 M180 315 q0 15 18 15" fill="none" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>
+      <!-- sealed letter -->
+      <g transform="translate(228 282) rotate(-8)">
+        <rect x="0" y="0" width="122" height="80" rx="12" fill="#fff7ed" stroke="#0a0a0a" stroke-width="6"/>
+        <path d="M6 8 L61 48 L116 8" fill="none" stroke="#0a0a0a" stroke-width="6" stroke-linejoin="round"/>
+        <circle cx="61" cy="52" r="15" fill="#f43f5e" stroke="#0a0a0a" stroke-width="4"/>
+        <path d="M54 52 h14 M61 45 v14" stroke="#fff7ed" stroke-width="3.4" stroke-linecap="round"/>
+      </g>
+    </g>
+    <text x="256" y="494" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="21" font-weight="700" letter-spacing="5" fill="#fde68a">HORI · HLN</text>
+  </g>
+</svg>
