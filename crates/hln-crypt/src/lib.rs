@@ -145,3 +145,128 @@ mod tests {
         assert_ne!(k, old);
     }
 }
+
+// ---------- Double Ratchet (per-peer session) ----------
+// Signal-style: DH ratchet (X25519) + symmetric sending/receiving chains,
+// skipped-message keys for out-of-order delivery, old chain keys erased.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RatchetHeader { pub dh_public: [u8; 32], pub n: u32, pub pn: u32 }
+
+fn kdf_root(root: &[u8; 32], dh_out: &[u8]) -> ([u8; 32], [u8; 32]) {
+    (hkdf32(dh_out, root, b"hln-dr-root-v1"), hkdf32(dh_out, root, b"hln-dr-chain-v1"))
+}
+fn chain_step(chain: &mut [u8; 32]) -> [u8; 32] {
+    let mk = hkdf32(chain, b"hln-dr-msg-salt", b"hln-dr-message-key");
+    let next = hkdf32(chain, b"hln-dr-chain-salt", b"hln-dr-next-chain");
+    chain.zeroize(); *chain = next; mk
+}
+
+pub struct DoubleRatchet {
+    root: [u8; 32],
+    dh_self: StaticSecret,
+    dh_peer: Option<[u8; 32]>,
+    send_chain: Option<[u8; 32]>,
+    recv_chain: Option<[u8; 32]>,
+    ns: u32, nr: u32, pn: u32,
+    skipped: std::collections::HashMap<([u8; 32], u32), [u8; 32]>,
+}
+impl DoubleRatchet {
+    /// Initiator: shared secret from initial handshake + peer's ratchet pubkey.
+    pub fn init_initiator(shared: [u8; 32], peer_dh: [u8; 32]) -> Self {
+        let dh_self = StaticSecret::random_from_rng(OsRng);
+        let dh_out = dh_self.diffie_hellman(&XPublic::from(peer_dh));
+        let (root, send_chain) = kdf_root(&shared, dh_out.as_bytes());
+        Self { root, dh_self, dh_peer: Some(peer_dh), send_chain: Some(send_chain),
+               recv_chain: None, ns: 0, nr: 0, pn: 0, skipped: Default::default() }
+    }
+    /// Responder: shared secret + own initial ratchet keypair (pubkey shared out-of-band).
+    pub fn init_responder(shared: [u8; 32], dh_self: StaticSecret) -> Self {
+        Self { root: shared, dh_self, dh_peer: None, send_chain: None,
+               recv_chain: None, ns: 0, nr: 0, pn: 0, skipped: Default::default() }
+    }
+    pub fn new_keypair() -> (StaticSecret, [u8; 32]) {
+        let s = StaticSecret::random_from_rng(OsRng);
+        let p = XPublic::from(&s).to_bytes(); (s, p)
+    }
+    pub fn dh_public(&self) -> [u8; 32] { XPublic::from(&self.dh_self).to_bytes() }
+    fn dh_ratchet(&mut self, peer_dh: [u8; 32]) {
+        self.pn = self.ns; self.ns = 0; self.nr = 0;
+        self.dh_peer = Some(peer_dh);
+        let dh_out = self.dh_self.diffie_hellman(&XPublic::from(peer_dh));
+        let (root, recv) = kdf_root(&self.root, dh_out.as_bytes());
+        self.root = root; self.recv_chain = Some(recv);
+        self.dh_self = StaticSecret::random_from_rng(OsRng);
+        let dh_out = self.dh_self.diffie_hellman(&XPublic::from(peer_dh));
+        let (root, send) = kdf_root(&self.root, dh_out.as_bytes());
+        self.root = root; self.send_chain = Some(send);
+    }
+    pub fn encrypt(&mut self, plaintext: &[u8], aad: &[u8]) -> Result<(RatchetHeader, Vec<u8>)> {
+        let chain = self.send_chain.as_mut().ok_or_else(|| CryptError("no sending chain yet (receive first)".into()))?;
+        let mut mk = chain_step(chain);
+        let header = RatchetHeader { dh_public: self.dh_public(), n: self.ns, pn: self.pn };
+        self.ns += 1;
+        let out = encrypt(&mk, plaintext, aad); mk.zeroize(); out.map(|ct| (header, ct))
+    }
+    fn skip_until(&mut self, until: u32) {
+        if self.nr >= until { return; }
+        let (Some(peer), Some(chain)) = (self.dh_peer, self.recv_chain.as_mut()) else { return };
+        while self.nr < until && self.skipped.len() < 512 {
+            let mk = chain_step(chain);
+            self.skipped.insert((peer, self.nr), mk);
+            self.nr += 1;
+        }
+    }
+    pub fn decrypt(&mut self, header: &RatchetHeader, ct: &[u8], aad: &[u8]) -> Result<Vec<u8>> {
+        if let Some(mut mk) = self.skipped.remove(&(header.dh_public, header.n)) {
+            let out = decrypt(&mk, ct, aad); mk.zeroize(); return out;
+        }
+        if self.dh_peer != Some(header.dh_public) {
+            self.skip_until(header.pn);
+            self.dh_ratchet(header.dh_public);
+        }
+        if header.n < self.nr { return err("ratchet replay / old message"); }
+        self.skip_until(header.n);
+        let chain = self.recv_chain.as_mut().ok_or_else(|| CryptError("no receiving chain".into()))?;
+        let mut mk = chain_step(chain);
+        self.nr += 1;
+        let out = decrypt(&mk, ct, aad); mk.zeroize(); out
+    }
+}
+
+#[cfg(test)]
+mod ratchet_tests {
+    use super::*;
+    fn pair() -> (DoubleRatchet, DoubleRatchet) {
+        let shared = random_bytes::<32>();
+        let (bob_secret, bob_pub) = DoubleRatchet::new_keypair();
+        (DoubleRatchet::init_initiator(shared, bob_pub),
+         DoubleRatchet::init_responder(shared, bob_secret))
+    }
+    #[test] fn double_ratchet_bidirectional_and_dh_steps() {
+        let (mut alice, mut bob) = pair();
+        for i in 0..5 {
+            let (h, ct) = alice.encrypt(format!("a{i}").as_bytes(), b"dr").unwrap();
+            assert_eq!(bob.decrypt(&h, &ct, b"dr").unwrap(), format!("a{i}").as_bytes());
+            let (h, ct) = bob.encrypt(format!("b{i}").as_bytes(), b"dr").unwrap();
+            assert_eq!(alice.decrypt(&h, &ct, b"dr").unwrap(), format!("b{i}").as_bytes());
+        }
+    }
+    #[test] fn double_ratchet_out_of_order_and_replay() {
+        let (mut alice, mut bob) = pair();
+        let m0 = alice.encrypt(b"zero", b"dr").unwrap();
+        let m1 = alice.encrypt(b"one", b"dr").unwrap();
+        let m2 = alice.encrypt(b"two", b"dr").unwrap();
+        assert_eq!(bob.decrypt(&m2.0, &m2.1, b"dr").unwrap(), b"two");
+        assert_eq!(bob.decrypt(&m0.0, &m0.1, b"dr").unwrap(), b"zero");
+        assert_eq!(bob.decrypt(&m1.0, &m1.1, b"dr").unwrap(), b"one");
+        assert!(bob.decrypt(&m1.0, &m1.1, b"dr").is_err(), "replay must fail");
+    }
+    #[test] fn double_ratchet_forward_secrecy_keys_differ() {
+        let (mut alice, mut bob) = pair();
+        let (h1, c1) = alice.encrypt(b"same", b"dr").unwrap();
+        let (h2, c2) = alice.encrypt(b"same", b"dr").unwrap();
+        assert_ne!(c1, c2);
+        assert_eq!(bob.decrypt(&h1, &c1, b"dr").unwrap(), b"same");
+        assert_eq!(bob.decrypt(&h2, &c2, b"dr").unwrap(), b"same");
+    }
+}
