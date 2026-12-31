@@ -12,6 +12,8 @@ path = "src/main.rs"
 [dependencies]
 clap = { version = "4", features = ["derive"] }
 crossterm = "0.28"
+ratatui = "0.29"
+hln-protocol = { path = "../hln-protocol" }
 serde_json.workspace = true
 hln-core = { path = "../hln-core" }
 hln-identity = { path = "../hln-identity" }
