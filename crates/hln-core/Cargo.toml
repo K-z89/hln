@@ -1,0 +1,15 @@
+[package]
+name = "hln-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-core)"
+
+[dependencies]
+snow = "0.9"
+serde.workspace = true
+serde_json.workspace = true
+rand.workspace = true
+hln-crypt = { path = "../hln-crypt" }
+hln-identity = { path = "../hln-identity" }
+hln-protocol = { path = "../hln-protocol" }

@@ -1,0 +1,13 @@
+[package]
+name = "hln-identity"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-identity)"
+
+[dependencies]
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+serde.workspace = true

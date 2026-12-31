@@ -1,0 +1,14 @@
+[package]
+name = "hln-crypt"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-crypt)"
+
+[dependencies]
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+sha2.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+x25519-dalek = { version = "2", features = ["static_secrets"] }
