@@ -266,3 +266,12 @@ identities for host and client; signed `key_share` and gossip entries;
 automatic rekey + room invites/authorization; scheduled cover traffic;
 queue caps/expiry/encryption; multi-host federation and NAT traversal.
 See the README roadmap for the user-facing list.
+
+## v1.0.0 additions
+
+- `hln-crypt::verse` — VerseCipher (Argon2id+HKDF poem key, XChaCha AEAD,
+  verse/emoji/base64url text encodings).
+- `hln-crypt::media` — media-to-text codec (chunked, sha256-verified).
+- `hln-protocol::transport` — raw/tls/ws/http SHADOW framing + jitter.
+- File transfer through rooms (chunked E2E frames, relay-opaque).
+- `hln quickstart`, join links, install.sh, Termux guide, SVG assets.
