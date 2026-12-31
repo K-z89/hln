@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title desc">
+  <title id="title">HLN transports</title>
+  <desc id="desc">One Noise XX encrypted HLN frame can travel inside tls, ws, http or raw framing. Framing resists casual deep packet inspection but is not guaranteed to bypass it.</desc>
+  <defs>
+    <linearGradient id="horizon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f59e0b"/><stop offset="0.55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#f59e0b"/>
+    </marker>
+    <style>
+      .h { font: 800 40px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #fff7ed; }
+      .sub { font: 400 17px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #a8a29e; }
+      .name { font: 800 34px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #fff7ed; }
+      .tag { font: 650 14px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: 2px; }
+      .body { font: 400 15.5px ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; fill: #d6d3d1; }
+      .small { font: 400 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #a8a29e; }
+      .box { fill: #141210; stroke: #44403c; stroke-width: 1.6; }
+      .wire { stroke: #f59e0b; stroke-width: 2.2; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="680" fill="#0a0a0a"/>
+  <circle cx="1120" cy="54" r="4" fill="#fde68a"/><circle cx="70" cy="46" r="3" fill="#fda4af" opacity="0.8"/>
+  <text x="56" y="72" class="h">One sealed frame, four ways across</text>
+  <rect x="58" y="88" width="210" height="5" rx="2.5" fill="url(#horizon)"/>
+  <text x="56" y="122" class="sub">The encryption never changes — only the outer framing does. Pick per network, per host.</text>
+
+  <!-- inner frame -->
+  <rect x="370" y="148" width="460" height="96" rx="18" fill="#171310" stroke="#f59e0b" stroke-width="2"/>
+  <text x="600" y="184" text-anchor="middle" class="tag" fill="#fbbf24">INSIDE, ALWAYS</text>
+  <text x="600" y="214" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#fff7ed">Noise XX + E2E ciphertext</text>
+  <text x="600" y="234" text-anchor="middle" class="small">Double Ratchet · room keys · VerseCipher layer</text>
+
+  <path d="M600 244 V276" class="wire"/>
+  <path d="M600 276 H188 V306" class="wire" marker-end="url(#arrow)"/>
+  <path d="M600 276 H462 V306" class="wire" marker-end="url(#arrow)"/>
+  <path d="M600 276 H738 V306" class="wire" marker-end="url(#arrow)"/>
+  <path d="M600 276 H1012 V306" class="wire" marker-end="url(#arrow)"/>
+
+  <!-- tls -->
+  <rect x="56" y="310" width="264" height="218" rx="18" class="box"/>
+  <rect x="56" y="310" width="264" height="8" rx="4" fill="#f59e0b"/>
+  <text x="188" y="376" text-anchor="middle" class="name">tls</text>
+  <text x="188" y="404" text-anchor="middle" class="tag" fill="#fbbf24">LOOKS LIKE HTTPS</text>
+  <text x="188" y="438" text-anchor="middle" class="body">TLS-shaped outer layer</text>
+  <text x="188" y="460" text-anchor="middle" class="body">for networks that only</text>
+  <text x="188" y="482" text-anchor="middle" class="body">tolerate web traffic.</text>
+  <text x="188" y="510" text-anchor="middle" class="small">try first on filtered nets</text>
+
+  <!-- ws -->
+  <rect x="330" y="310" width="264" height="218" rx="18" class="box"/>
+  <rect x="330" y="310" width="264" height="8" rx="4" fill="#fb7185"/>
+  <text x="462" y="376" text-anchor="middle" class="name">ws</text>
+  <text x="462" y="404" text-anchor="middle" class="tag" fill="#fda4af">WEBSOCKET FRAMING</text>
+  <text x="462" y="438" text-anchor="middle" class="body">WebSocket-style frames;</text>
+  <text x="462" y="460" text-anchor="middle" class="body">friendly to proxies and</text>
+  <text x="462" y="482" text-anchor="middle" class="body">CDN-fronted hosts.</text>
+  <text x="462" y="510" text-anchor="middle" class="small">good default, low overhead</text>
+
+  <!-- http -->
+  <rect x="606" y="310" width="264" height="218" rx="18" class="box"/>
+  <rect x="606" y="310" width="264" height="8" rx="4" fill="#f59e0b"/>
+  <text x="738" y="376" text-anchor="middle" class="name">http</text>
+  <text x="738" y="404" text-anchor="middle" class="tag" fill="#fbbf24">HTTP-SHAPED</text>
+  <text x="738" y="438" text-anchor="middle" class="body">Request/response shaped</text>
+  <text x="738" y="460" text-anchor="middle" class="body">traffic for strict portals</text>
+  <text x="738" y="482" text-anchor="middle" class="body">and captive networks.</text>
+  <text x="738" y="510" text-anchor="middle" class="small">slowest, most camouflaged</text>
+
+  <!-- raw -->
+  <rect x="880" y="310" width="264" height="218" rx="18" class="box"/>
+  <rect x="880" y="310" width="264" height="8" rx="4" fill="#fb7185"/>
+  <text x="1012" y="376" text-anchor="middle" class="name">raw</text>
+  <text x="1012" y="404" text-anchor="middle" class="tag" fill="#fda4af">PLAIN FRAMING</text>
+  <text x="1012" y="438" text-anchor="middle" class="body">Length-prefixed frames,</text>
+  <text x="1012" y="460" text-anchor="middle" class="body">nothing disguised.</text>
+  <text x="1012" y="482" text-anchor="middle" class="body">LAN + trusted networks.</text>
+  <text x="1012" y="510" text-anchor="middle" class="small">fastest, easiest to spot</text>
+
+  <!-- honest footer -->
+  <rect x="56" y="556" width="1088" height="72" rx="16" fill="#171114" stroke="#fb7185" stroke-width="1.6"/>
+  <text x="600" y="586" text-anchor="middle" class="body"><tspan font-weight="700" fill="#fecdd3">Honest limits:</tspan> framing is DPI-resistant, never DPI-proof.</text>
+  <text x="600" y="610" text-anchor="middle" class="body">A determined censor can fingerprint or block any of these — no transport here is guaranteed to get through.</text>
+  <rect x="56" y="644" width="1088" height="4" rx="2" fill="url(#horizon)"/>
+</svg>
