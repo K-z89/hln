@@ -1,0 +1,19 @@
+[package]
+name = "hln-terminal"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-terminal)"
+
+[[bin]]
+name = "hln"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+serde_json.workspace = true
+hln-core = { path = "../hln-core" }
+hln-identity = { path = "../hln-identity" }
+hln-vault = { path = "../hln-vault" }
+hln-crypt = { path = "../hln-crypt" }

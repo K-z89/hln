@@ -1,0 +1,10 @@
+[package]
+name = "hln-protocol"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "HLN — Horizon Link Network (hln-protocol)"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
